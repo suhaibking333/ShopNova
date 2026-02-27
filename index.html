@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopNova — Online Shopping</title>
+    <meta name="description"
+        content="ShopNova — Shop premium electronics, fashion, home goods and more with fast delivery." />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+    <!-- TOP APP BAR -->
+    <header>
+        <nav class="app-bar">
+            <div class="app-bar-inner">
+                <a href="index.html" class="app-bar-logo">ShopNova</a>
+
+                <div class="app-bar-search">
+                    <span class="material-icons search-icon">search</span>
+                    <input type="text" id="search-input" placeholder="Search products…" autocomplete="off" />
+                </div>
+
+                <div class="app-bar-actions">
+                    <a href="index.html" class="app-bar-text-btn">
+                        <span class="material-icons" style="font-size:20px;">home</span>
+                        Home
+                    </a>
+                    <a href="cart.html" class="app-bar-text-btn">
+                        <span class="icon-btn"
+                            style="width:auto;height:auto;position:relative;display:inline-flex;align-items:center;">
+                            <span class="material-icons" style="font-size:22px;">shopping_cart</span>
+                            <span class="cart-badge" id="cart-badge">0</span>
+                        </span>
+                        Cart
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+        <div class="hero-inner">
+            <p class="overline">New arrivals every week</p>
+            <h1>Quality Products,<br />Unbeatable Prices</h1>
+            <p>Free shipping on orders over ₹4,200. Easy 30-day returns.</p>
+            <div class="hero-actions">
+                <button class="btn-filled"
+                    onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">
+                    <span class="material-icons" style="font-size:18px;">shopping_bag</span>
+                    Shop Now
+                </button>
+                <button class="btn-outlined"
+                    onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">
+                    View Deals
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <div class="stats-strip">
+        <div class="stats-strip-inner">
+            <div class="stat-chip">
+                <span class="material-icons">local_shipping</span>
+                <span><strong>Free Shipping</strong> on $50+</span>
+            </div>
+            <div class="stat-chip">
+                <span class="material-icons">replay</span>
+                <span><strong>30-Day</strong> Returns</span>
+            </div>
+            <div class="stat-chip">
+                <span class="material-icons">lock</span>
+                <span><strong>Secure</strong> Payments</span>
+            </div>
+            <div class="stat-chip">
+                <span class="material-icons">star</span>
+                <span><strong>4.9/5</strong> Rating</span>
+            </div>
+            <div class="stat-chip">
+                <span class="material-icons">inventory_2</span>
+                <span><strong>Same-Day</strong> Dispatch</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <main class="main-content" id="products-section">
+
+        <div class="section-header" style="margin-bottom:12px;">
+            <h2 class="section-title">All Products</h2>
+            <select class="sort-select" id="sort-select">
+                <option value="default">Sort: Featured</option>
+                <option value="price-asc">Price: Low → High</option>
+                <option value="price-desc">Price: High → Low</option>
+                <option value="rating">Top Rated</option>
+                <option value="name">Name A–Z</option>
+            </select>
+        </div>
+
+        <!-- Category chips -->
+        <div class="filter-bar" id="category-chips"></div>
+
+        <p class="results-count" id="results-count" style="margin-bottom:16px;"></p>
+
+        <!-- Grid -->
+        <div class="products-grid" id="products-grid"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-logo">ShopNova</div>
+                    <p class="footer-desc">Your go-to destination for quality products at fair prices. Fast shipping,
+                        easy returns, secure checkout.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="#">Electronics</a></li>
+                        <li><a href="#">Fashion</a></li>
+                        <li><a href="#">Home & Kitchen</a></li>
+                        <li><a href="#">Photography</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Track Order</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 ShopNova. All rights reserved.</span>
+                <span style="display:flex;align-items:center;gap:4px;">
+                    <span class="material-icons" style="font-size:14px;">lock</span>
+                    256-bit SSL Encrypted
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        let currentCategory = 'All';
+        let currentSort = 'default';
+        let searchQuery = '';
+        let wishlist = JSON.parse(localStorage.getItem('eshopping_wishlist')) || [];
+
+        function saveWishlist() { localStorage.setItem('eshopping_wishlist', JSON.stringify(wishlist)); }
+
+        function toggleWishlist(id) {
+            const idx = wishlist.indexOf(id);
+            if (idx > -1) wishlist.splice(idx, 1);
+            else wishlist.push(id);
+            saveWishlist();
+            renderProducts();
+        }
+
+        function getStars(r) {
+            const full = Math.floor(r);
+            return '★'.repeat(full) + (r % 1 >= 0.5 ? '½' : '') + '☆'.repeat(5 - full - (r % 1 >= 0.5 ? 1 : 0));
+        }
+
+        function discountPct(orig, curr) { return Math.round((1 - curr / orig) * 100); }
+
+        function getFiltered() {
+            let list = [...products];
+            if (currentCategory !== 'All') list = list.filter(p => p.category === currentCategory);
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                list = list.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+            }
+            switch (currentSort) {
+                case 'price-asc': list.sort((a, b) => a.price - b.price); break;
+                case 'price-desc': list.sort((a, b) => b.price - a.price); break;
+                case 'rating': list.sort((a, b) => b.rating - a.rating); break;
+                case 'name': list.sort((a, b) => a.name.localeCompare(b.name)); break;
+            }
+            return list;
+        }
+
+        function renderChips() {
+            document.getElementById('category-chips').innerHTML = categories.map(c => `
+      <button class="chip ${c === currentCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>
+    `).join('');
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderChips();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const list = getFiltered();
+            const grid = document.getElementById('products-grid');
+            document.getElementById('results-count').textContent = `${list.length} product${list.length !== 1 ? 's' : ''}`;
+
+            if (!list.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <span class="material-icons">search_off</span>
+        <h3>No products found</h3>
+        <p>Try a different search or category.</p>
+      </div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map((p, i) => {
+                const disc = discountPct(p.originalPrice, p.price);
+                const wished = wishlist.includes(p.id);
+                const inCart = cart.find(c => c.id === p.id);
+                return `
+      <div class="product-card fade-up" style="animation-delay:${i * 40}ms">
+        <div class="product-img-wrap">
+          <img src="${p.image}" alt="${p.name}" loading="lazy"
+            onerror="this.onerror=null;this.src='https://picsum.photos/seed/${p.id}/400/400'" />
+          <span class="product-badge badge-${p.badge}">${p.badge}</span>
+          <button class="wishlist-fab ${wished ? 'active' : ''}" onclick="toggleWishlist(${p.id})" title="Wishlist">
+            <span class="material-icons">${wished ? 'favorite' : 'favorite_border'}</span>
+          </button>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${p.category}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-rating">
+            <span class="stars">${getStars(p.rating)}</span>
+            <span class="rating-val">${p.rating}</span>
+            <span class="rating-count">(${p.reviews.toLocaleString()})</span>
+          </div>
+          <div class="product-pricing">
+            <span class="price-now">₹${p.price.toLocaleString('en-IN')}</span>
+            <span class="price-was">₹${p.originalPrice.toLocaleString('en-IN')}</span>
+            <span class="price-save">-${disc}%</span>
+          </div>
+          <button class="atc-btn ${inCart ? 'added' : ''}" id="atc-${p.id}" onclick="handleATC(${p.id})">
+            <span class="material-icons">${inCart ? 'check' : 'add_shopping_cart'}</span>
+            ${inCart ? 'Added' : 'Add to Cart'}
+          </button>
+        </div>
+      </div>`;
+            }).join('');
+        }
+
+        function handleATC(id) {
+            addToCart(id);
+            const btn = document.getElementById(`atc-${id}`);
+            btn.classList.add('added');
+            btn.innerHTML = `<span class="material-icons">check</span> Added`;
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.classList.remove('added');
+                btn.innerHTML = `<span class="material-icons">add_shopping_cart</span> Add to Cart`;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        // Search
+        let st;
+        document.getElementById('search-input').addEventListener('input', e => {
+            clearTimeout(st);
+            st = setTimeout(() => { searchQuery = e.target.value.trim(); renderProducts(); }, 250);
+        });
+
+        // Sort
+        document.getElementById('sort-select').addEventListener('change', e => {
+            currentSort = e.target.value;
+            renderProducts();
+        });
+
+        // Init
+        updateCartBadge();
+        renderChips();
+        renderProducts();
+    </script>
+</body>
+
+</html>

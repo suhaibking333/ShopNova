@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart — ShopNova</title>
+    <meta name="description" content="Review your shopping cart and proceed to checkout." />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+    <!-- APP BAR -->
+    <header>
+        <nav class="app-bar">
+            <div class="app-bar-inner">
+                <a href="index.html" class="app-bar-logo">ShopNova</a>
+                <div class="app-bar-actions" style="margin-left:auto;">
+                    <a href="index.html" class="app-bar-text-btn">
+                        <span class="material-icons" style="font-size:20px;">arrow_back</span>
+                        Continue Shopping
+                    </a>
+                    <a href="cart.html" class="app-bar-text-btn">
+                        <span style="position:relative;display:inline-flex;align-items:center;">
+                            <span class="material-icons" style="font-size:22px;">shopping_cart</span>
+                            <span class="cart-badge" id="cart-badge">0</span>
+                        </span>
+                        Cart
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div class="page-header-inner">
+            <h1>Shopping Cart</h1>
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span class="material-icons">chevron_right</span>
+                <span>Cart</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="empty-cart" style="display:none;">
+        <div class="empty-state">
+            <span class="material-icons">shopping_cart</span>
+            <h3>Your cart is empty</h3>
+            <p>Add some products to get started.</p>
+            <a href="index.html" class="btn-primary" style="text-decoration:none;">
+                <span class="material-icons" style="font-size:18px;">shopping_bag</span>
+                Browse Products
+            </a>
+        </div>
+    </div>
+
+    <!-- CART CONTENT -->
+    <div class="cart-layout" id="cart-content">
+
+        <!-- Items column -->
+        <div>
+            <div class="md-card">
+                <div class="md-card-header">
+                    <span class="md-card-title" id="cart-count-label">Items</span>
+                    <button class="btn-text-danger" onclick="handleClearAll()">
+                        <span class="material-icons" style="font-size:16px;">delete_outline</span>
+                        Clear All
+                    </button>
+                </div>
+                <div id="cart-items-list"></div>
+            </div>
+        </div>
+
+        <!-- Summary column -->
+        <div>
+            <div class="order-summary">
+                <h2 class="order-summary-title">Order Summary</h2>
+
+                <div class="summary-row">
+                    <span class="summary-label">Subtotal (<span id="item-count">0</span> items)</span>
+                    <span id="subtotal">₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Shipping</span>
+                    <span id="shipping-val">Free</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Tax (8%)</span>
+                    <span id="tax-val">₹0</span>
+                </div>
+                <div class="summary-row discount" id="promo-row" style="display:none;">
+                    <span class="summary-label">
+                        <span class="material-icons" style="font-size:14px;vertical-align:middle;">local_offer</span>
+                        Promo Discount
+                    </span>
+                    <span id="promo-val">-₹0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="order-total">₹0</span>
+                </div>
+
+                <!-- Promo code -->
+                <div class="outlined-field">
+                    <input type="text" id="promo-input" placeholder="Promo code (e.g. SAVE10)" />
+                    <button class="btn-tonal" onclick="applyPromo()">Apply</button>
+                </div>
+                <p class="promo-msg" id="promo-msg"></p>
+
+                <button class="checkout-btn" onclick="window.location='checkout.html'">
+                    <span class="material-icons" style="font-size:18px;">lock</span>
+                    Proceed to Checkout
+                </button>
+
+                <div class="secure-note">
+                    <span class="material-icons">verified_user</span>
+                    Secure &amp; encrypted checkout
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-bottom" style="border-top:none;padding-top:0;">
+                <span>© 2026 ShopNova. All rights reserved.</span>
+                <span style="display:flex;align-items:center;gap:4px;">
+                    <span class="material-icons" style="font-size:14px;">lock</span>
+                    256-bit SSL Encrypted
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script>
+        const PROMOS = { 'SAVE10': 0.10, 'NOVA20': 0.20, 'FIRST15': 0.15 };
+        let appliedPromo = null;
+
+        function applyPromo() {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            const msg = document.getElementById('promo-msg');
+            if (PROMOS[code]) {
+                appliedPromo = { code, rate: PROMOS[code] };
+                msg.className = 'promo-msg success';
+                msg.textContent = `✓ "${code}" applied — ${Math.round(PROMOS[code] * 100)}% off!`;
+            } else {
+                appliedPromo = null;
+                msg.className = 'promo-msg error';
+                msg.textContent = '✕ Invalid promo code.';
+            }
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const sub = getCartTotal();
+            const ship = sub >= 4200 ? 0 : 799;
+            const tax = sub * 0.08;
+            const promo = appliedPromo ? sub * appliedPromo.rate : 0;
+            const total = sub + ship + tax - promo;
+
+            document.getElementById('item-count').textContent = getCartCount();
+            document.getElementById('subtotal').textContent = `₹${sub.toLocaleString('en-IN')}`;
+            document.getElementById('shipping-val').textContent = ship === 0 ? 'Free' : `₹${ship.toLocaleString('en-IN')}`;
+            document.getElementById('tax-val').textContent = `₹${Math.round(tax).toLocaleString('en-IN')}`;
+            document.getElementById('order-total').textContent = `₹${Math.round(total).toLocaleString('en-IN')}`;
+
+            const pr = document.getElementById('promo-row');
+            if (promo > 0) {
+                pr.style.display = 'flex';
+                document.getElementById('promo-val').textContent = `-₹${Math.round(promo).toLocaleString('en-IN')}`;
+            } else {
+                pr.style.display = 'none';
+            }
+        }
+
+        function renderItems() {
+            const list = document.getElementById('cart-items-list');
+            const label = document.getElementById('cart-count-label');
+            label.textContent = `Items in Cart (${cart.length})`;
+
+            if (!cart.length) {
+                document.getElementById('cart-content').style.display = 'none';
+                document.getElementById('empty-cart').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('cart-content').style.display = '';
+            document.getElementById('empty-cart').style.display = 'none';
+
+            list.innerHTML = cart.map(item => `
+      <div class="cart-item" id="ci-${item.id}">
+        <img class="cart-item-img"
+          src="${item.image}" alt="${item.name}"
+          onerror="this.src='https://placehold.co/80x80/f5f5f5/1976d2?text=?'" />
+        <div class="cart-item-info">
+          <div class="cart-item-cat">${item.category}</div>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-unit-price">₹${item.price.toLocaleString('en-IN')} each</div>
+        </div>
+        <div class="cart-item-actions">
+          <div class="cart-item-total">₹${(item.price * item.quantity).toLocaleString('en-IN')}</div>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)" title="Decrease">
+              <span class="material-icons">remove</span>
+            </button>
+            <span class="qty-num">${item.quantity}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)" title="Increase">
+              <span class="material-icons">add</span>
+            </button>
+          </div>
+          <button class="btn-text-danger" onclick="handleRemove(${item.id})" style="font-size:0.78rem;">
+            <span class="material-icons" style="font-size:14px;">delete</span>
+            Remove
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+            renderSummary();
+            updateCartBadge();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) updateQuantity(id, item.quantity + delta);
+            renderItems();
+        }
+
+        function handleRemove(id) {
+            const el = document.getElementById(`ci-${id}`);
+            el.style.opacity = '0';
+            el.style.height = el.offsetHeight + 'px';
+            el.style.transition = 'opacity 0.2s, height 0.3s 0.15s, padding 0.3s 0.15s';
+            requestAnimationFrame(() => {
+                el.style.height = '0';
+                el.style.padding = '0';
+                el.style.overflow = 'hidden';
+            });
+            setTimeout(() => { removeFromCart(id); renderItems(); }, 420);
+        }
+
+        function handleClearAll() {
+            if (!cart.length) return;
+            if (confirm('Remove all items from cart?')) {
+                clearCart();
+                renderItems();
+            }
+        }
+
+        updateCartBadge();
+        renderItems();
+    </script>
+</body>
+
+</html>
